@@ -13,8 +13,14 @@ const CONFIG = {
   // Your email address (where you'll send reports from)
   TRIGGER_EMAIL: 'your-email@gmail.com',
   
-  // Subject line to look for in emails
-  TRIGGER_SUBJECT: 'Home Visit Report',
+  // Subject line pattern to look for in emails
+  // Use simple text for exact match: 'Home Visit Report'
+  // Or use pattern matching: 'visit' will match any subject containing 'visit'
+  TRIGGER_SUBJECT: 'visit',
+  
+  // Set to true to match any subject containing TRIGGER_SUBJECT
+  // Set to false for exact subject match
+  USE_PATTERN_MATCHING: true,
   
   // Your AI API key (get from Groq, OpenAI, or Gemini)
   API_KEY: 'paste-your-api-key-here',
@@ -119,7 +125,11 @@ function processHomeVisitEmails() {
     Logger.log('Starting email processing...');
     
     // Search for unread emails with the trigger subject
-    const query = `is:unread subject:"${CONFIG.TRIGGER_SUBJECT}" from:${CONFIG.TRIGGER_EMAIL}`;
+    // Pattern matching: subject contains the text (e.g., 'visit' matches 'Home Visit', 'School Visit', etc.)
+    // Exact matching: subject must match exactly
+    const query = CONFIG.USE_PATTERN_MATCHING 
+      ? `is:unread subject:${CONFIG.TRIGGER_SUBJECT} from:${CONFIG.TRIGGER_EMAIL}`
+      : `is:unread subject:"${CONFIG.TRIGGER_SUBJECT}" from:${CONFIG.TRIGGER_EMAIL}`;
     const threads = GmailApp.search(query, 0, 10);
     
     Logger.log(`Found ${threads.length} emails to process`);
